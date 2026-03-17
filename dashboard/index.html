@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מגדל שירותים פיננסיים - דשבורד מנכ"ל</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --primary-dark: #1557b0;
+            --primary-light: #e8f0fe;
+            --accent: #00c9a7;
+            --accent-dark: #00a88a;
+            --danger: #ef4444;
+            --danger-light: #fef2f2;
+            --warning: #f59e0b;
+            --warning-light: #fffbeb;
+            --success: #10b981;
+            --success-light: #ecfdf5;
+            --bg: #f0f4f8;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04);
+            --shadow-hover: 0 4px 12px rgba(0,0,0,0.12), 0 8px 24px rgba(0,0,0,0.06);
+            --radius: 16px;
+            --radius-sm: 10px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Heebo', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            direction: rtl;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1a2744 0%, #2d4a7a 50%, #1a73e8 100%);
+            padding: 24px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo {
+            width: 48px;
+            height: 48px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            backdrop-filter: blur(8px);
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: rgba(255,255,255,0.75);
+            font-size: 13px;
+            font-weight: 300;
+        }
+
+        .header-left {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .export-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: var(--radius-sm);
+            font-family: 'Heebo', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 8px rgba(0,201,167,0.3);
+        }
+
+        .export-btn:hover {
+            background: var(--accent-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,201,167,0.4);
+        }
+
+        .export-btn:active { transform: translateY(0); }
+
+        .export-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Main Container */
+        .main {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 28px 40px;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 20px 28px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            display: flex;
+            gap: 20px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            border: 1px solid var(--border);
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 180px;
+            flex: 1;
+        }
+
+        .filter-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-group select, .filter-group input {
+            padding: 10px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-family: 'Heebo', sans-serif;
+            font-size: 14px;
+            color: var(--text);
+            background: #f8fafc;
+            transition: all 0.2s;
+            direction: rtl;
+            appearance: auto;
+        }
+
+        .filter-group select:focus, .filter-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+            background: white;
+        }
+
+        .reset-btn {
+            background: #f1f5f9;
+            color: var(--text-secondary);
+            border: 1.5px solid var(--border);
+            padding: 10px 20px;
+            border-radius: var(--radius-sm);
+            font-family: 'Heebo', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .reset-btn:hover {
+            background: #e2e8f0;
+            color: var(--text);
+        }
+
+        /* KPI Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 22px 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 4px;
+            height: 100%;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .kpi-card:nth-child(1)::before { background: var(--primary); }
+        .kpi-card:nth-child(2)::before { background: var(--accent); }
+        .kpi-card:nth-child(3)::before { background: var(--danger); }
+        .kpi-card:nth-child(4)::before { background: var(--warning); }
+        .kpi-card:nth-child(5)::before { background: #8b5cf6; }
+        .kpi-card:nth-child(6)::before { background: #ec4899; }
+
+        .kpi-card:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+        }
+
+        .kpi-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .kpi-value {
+            font-size: 30px;
+            font-weight: 800;
+            color: var(--text);
+            line-height: 1.1;
+        }
+
+        .kpi-sub {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* Charts Grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .chart-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .chart-card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .chart-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chart-title .icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        /* Data Table */
+        .table-section {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .table-header {
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table-header h3 {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .table-search {
+            padding: 10px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-family: 'Heebo', sans-serif;
+            font-size: 14px;
+            width: 280px;
+            direction: rtl;
+            background: #f8fafc;
+            transition: all 0.2s;
+        }
+
+        .table-search:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+            background: white;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        table thead {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        table th {
+            background: #f1f5f9;
+            padding: 12px 16px;
+            text-align: right;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+            border-bottom: 2px solid var(--border);
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.2s;
+        }
+
+        table th:hover {
+            background: #e2e8f0;
+        }
+
+        table th.sorted-asc::after { content: ' ▲'; font-size: 10px; }
+        table th.sorted-desc::after { content: ' ▼'; font-size: 10px; }
+
+        table td {
+            padding: 10px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            white-space: nowrap;
+        }
+
+        table tbody tr {
+            transition: background 0.15s;
+        }
+
+        table tbody tr:hover {
+            background: var(--primary-light);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: var(--success-light);
+            color: var(--success);
+        }
+
+        .status-inactive {
+            background: var(--danger-light);
+            color: var(--danger);
+        }
+
+        .satisfaction-bar {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .satisfaction-bar .bar {
+            width: 60px;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .satisfaction-bar .bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            padding: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .pagination button {
+            background: #f1f5f9;
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-family: 'Heebo', sans-serif;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text);
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .pagination button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .pagination .page-info {
+            font-size: 13px;
+            color: var(--text-secondary);
+            min-width: 100px;
+            text-align: center;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #1e293b;
+            color: white;
+            padding: 14px 28px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+            z-index: 9999;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Loading */
+        .loading-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            transition: opacity 0.5s;
+        }
+
+        .loading-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .loading-text {
+            margin-top: 16px;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .charts-grid { grid-template-columns: 1fr; }
+            .main { padding: 20px; }
+            .header { padding: 16px 20px; flex-wrap: wrap; gap: 12px; }
+            .filter-bar { flex-direction: column; }
+            .filter-group { min-width: 100%; }
+        }
+
+        @media (max-width: 640px) {
+            .kpi-grid { grid-template-columns: 1fr 1fr; }
+            .header h1 { font-size: 18px; }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-in {
+            animation: fadeInUp 0.5s ease forwards;
+        }
+
+        .animate-in:nth-child(1) { animation-delay: 0.05s; }
+        .animate-in:nth-child(2) { animation-delay: 0.1s; }
+        .animate-in:nth-child(3) { animation-delay: 0.15s; }
+        .animate-in:nth-child(4) { animation-delay: 0.2s; }
+        .animate-in:nth-child(5) { animation-delay: 0.25s; }
+        .animate-in:nth-child(6) { animation-delay: 0.3s; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body>
+
+<!-- Loading -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <div class="loading-text">טוען נתונים...</div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Header -->
+<header class="header">
+    <div class="header-right">
+        <div class="logo">📊</div>
+        <div>
+            <h1>מגדל שירותים פיננסיים</h1>
+            <p>דשבורד מנכ"ל - תמונת מצב לקוחות</p>
+        </div>
+    </div>
+    <div class="header-left">
+        <button class="export-btn" onclick="exportFixedExcel()" title="ייצוא קובץ Excel עם מספרי לקוח מתוקנים לפי סדר הצטרפות">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            תיקון מספרי לקוח + ייצוא Excel
+        </button>
+    </div>
+</header>
+
+<!-- Main -->
+<main class="main">
+
+    <!-- Filters -->
+    <div class="filter-bar" id="filterBar">
+        <div class="filter-group">
+            <label>עיר</label>
+            <select id="filterCity" onchange="applyFilters()">
+                <option value="">הכל</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>סוג שירות</label>
+            <select id="filterService" onchange="applyFilters()">
+                <option value="">הכל</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>סטטוס</label>
+            <select id="filterStatus" onchange="applyFilters()">
+                <option value="">הכל</option>
+                <option value="פעיל">פעיל</option>
+                <option value="לא פעיל">לא פעיל</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>טווח גילאים</label>
+            <select id="filterAge" onchange="applyFilters()">
+                <option value="">הכל</option>
+                <option value="25-35">25-35</option>
+                <option value="36-45">36-45</option>
+                <option value="46-55">46-55</option>
+                <option value="56-65">56-65</option>
+                <option value="66+">66+</option>
+            </select>
+        </div>
+        <button class="reset-btn" onclick="resetFilters()">🔄 איפוס פילטרים</button>
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpi-grid" id="kpiGrid">
+        <div class="kpi-card animate-in">
+            <div class="kpi-label">סה"כ לקוחות</div>
+            <div class="kpi-value" id="kpiTotal">-</div>
+            <div class="kpi-sub" id="kpiTotalSub"></div>
+        </div>
+        <div class="kpi-card animate-in">
+            <div class="kpi-label">לקוחות פעילים</div>
+            <div class="kpi-value" id="kpiActive">-</div>
+            <div class="kpi-sub" id="kpiActiveSub"></div>
+        </div>
+        <div class="kpi-card animate-in">
+            <div class="kpi-label">שיעור נטישה</div>
+            <div class="kpi-value" id="kpiChurn">-</div>
+            <div class="kpi-sub" id="kpiChurnSub"></div>
+        </div>
+        <div class="kpi-card animate-in">
+            <div class="kpi-label">שביעות רצון ממוצעת</div>
+            <div class="kpi-value" id="kpiSatisfaction">-</div>
+            <div class="kpi-sub" id="kpiSatisfactionSub"></div>
+        </div>
+        <div class="kpi-card animate-in">
+            <div class="kpi-label">סכום תיקים ממוצע</div>
+            <div class="kpi-value" id="kpiAvgPortfolio">-</div>
+            <div class="kpi-sub" id="kpiAvgPortfolioSub"></div>
+        </div>
+        <div class="kpi-card animate-in">
+            <div class="kpi-label">זמן תגובה ממוצע</div>
+            <div class="kpi-value" id="kpiAvgResponse">-</div>
+            <div class="kpi-sub" id="kpiAvgResponseSub"></div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-grid">
+        <div class="chart-card animate-in">
+            <div class="chart-title">
+                <span class="icon" style="background:#fef2f2;color:#ef4444;">📉</span>
+                נטישה לאורך זמן (לפי חודש)
+            </div>
+            <div class="chart-container">
+                <canvas id="churnChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card animate-in">
+            <div class="chart-title">
+                <span class="icon" style="background:#ecfdf5;color:#10b981;">⭐</span>
+                התפלגות שביעות רצון
+            </div>
+            <div class="chart-container">
+                <canvas id="satisfactionChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card animate-in">
+            <div class="chart-title">
+                <span class="icon" style="background:#e8f0fe;color:#1a73e8;">🏙️</span>
+                לקוחות לפי עיר
+            </div>
+            <div class="chart-container">
+                <canvas id="cityChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card animate-in">
+            <div class="chart-title">
+                <span class="icon" style="background:#f5f3ff;color:#8b5cf6;">💼</span>
+                לקוחות לפי סוג שירות
+            </div>
+            <div class="chart-container">
+                <canvas id="serviceChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card full-width animate-in">
+            <div class="chart-title">
+                <span class="icon" style="background:#fffbeb;color:#f59e0b;">📈</span>
+                הצטרפות לקוחות חדשים לאורך זמן
+            </div>
+            <div class="chart-container">
+                <canvas id="joinChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="table-section animate-in">
+        <div class="table-header">
+            <h3>📋 טבלת לקוחות (<span id="tableCount">0</span> רשומות)</h3>
+            <input type="text" class="table-search" id="tableSearch" placeholder="🔍 חיפוש לפי שם, מזהה, עיר..." oninput="renderTable()">
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th onclick="sortTable('client_id')">מזהה</th>
+                        <th onclick="sortTable('שם')">שם</th>
+                        <th onclick="sortTable('גיל')">גיל</th>
+                        <th onclick="sortTable('מגדר')">מגדר</th>
+                        <th onclick="sortTable('עיר')">עיר</th>
+                        <th onclick="sortTable('סוג_שירות')">סוג שירות</th>
+                        <th onclick="sortTable('תאריך_הצטרפות')">תאריך הצטרפות</th>
+                        <th onclick="sortTable('סכום_תיק')">סכום תיק</th>
+                        <th onclick="sortTable('הכנסה_חודשית')">הכנסה חודשית</th>
+                        <th onclick="sortTable('מספר_פניות_שנה_אחרונה')">פניות</th>
+                        <th onclick="sortTable('זמן_תגובה_ממוצע_שעות')">זמן תגובה (שעות)</th>
+                        <th onclick="sortTable('שביעות_רצון')">שביעות רצון</th>
+                        <th onclick="sortTable('סטטוס')">סטטוס</th>
+                        <th onclick="sortTable('תאריך_נטישה')">תאריך נטישה</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+        <div class="pagination">
+            <button onclick="changePage(-1)" id="prevBtn">→ הקודם</button>
+            <span class="page-info" id="pageInfo"></span>
+            <button onclick="changePage(1)" id="nextBtn">הבא ←</button>
+        </div>
+    </div>
+
+</main>
+
+<script>
+// ========== Global State ==========
+let rawData = [];
+let filteredData = [];
+let currentPage = 1;
+const pageSize = 50;
+let sortField = null;
+let sortDirection = 'asc';
+
+// Chart instances
+let churnChart, satisfactionChart, cityChart, serviceChart, joinChart;
+
+// ========== Parse CSV ==========
+function parseCSV(text) {
+    const lines = text.trim().split('\n');
+    const headers = lines[0].replace(/\r/g, '').split(',');
+    const data = [];
+    for (let i = 1; i < lines.length; i++) {
+        const vals = lines[i].replace(/\r/g, '').split(',');
+        if (vals.length < headers.length) continue;
+        const row = {};
+        headers.forEach((h, idx) => {
+            let v = vals[idx] || '';
+            row[h.trim()] = v.trim();
+        });
+        // Parse numeric fields
+        row['גיל'] = parseInt(row['גיל']) || 0;
+        row['סכום_תיק'] = parseInt(row['סכום_תיק']) || 0;
+        row['הכנסה_חודשית'] = parseInt(row['הכנסה_חודשית']) || 0;
+        row['מספר_פניות_שנה_אחרונה'] = parseInt(row['מספר_פניות_שנה_אחרונה']) || 0;
+        row['זמן_תגובה_ממוצע_שעות'] = parseFloat(row['זמן_תגובה_ממוצע_שעות']) || 0;
+        row['שביעות_רצון'] = parseInt(row['שביעות_רצון']) || 0;
+        // Parse dates
+        row['_joinDate'] = parseDate(row['תאריך_הצטרפות']);
+        row['_churnDate'] = row['תאריך_נטישה'] ? parseDate(row['תאריך_נטישה']) : null;
+        data.push(row);
+    }
+    return data;
+}
+
+function parseDate(str) {
+    if (!str) return null;
+    const parts = str.split('/');
+    if (parts.length !== 3) return null;
+    return new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
+}
+
+function formatDate(d) {
+    if (!d) return '';
+    return d.toLocaleDateString('he-IL');
+}
+
+function formatNumber(n) {
+    return n.toLocaleString('he-IL');
+}
+
+function formatCurrency(n) {
+    return '₪' + n.toLocaleString('he-IL');
+}
+
+// ========== Load Data ==========
+async function loadData() {
+    try {
+        const resp = await fetch('clients_data.csv');
+        const text = await resp.text();
+        rawData = parseCSV(text);
+        filteredData = [...rawData];
+        populateFilters();
+        applyFilters();
+        document.getElementById('loadingOverlay').classList.add('hidden');
+    } catch (e) {
+        console.error('Error loading CSV:', e);
+        document.querySelector('.loading-text').textContent = 'שגיאה בטעינת הנתונים. ודא שהקובץ clients_data.csv נמצא באותה תיקייה.';
+    }
+}
+
+// ========== Populate Filters ==========
+function populateFilters() {
+    const cities = [...new Set(rawData.map(r => r['עיר']))].sort();
+    const services = [...new Set(rawData.map(r => r['סוג_שירות']))].sort();
+
+    const citySelect = document.getElementById('filterCity');
+    cities.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c; opt.textContent = c;
+        citySelect.appendChild(opt);
+    });
+
+    const serviceSelect = document.getElementById('filterService');
+    services.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s; opt.textContent = s;
+        serviceSelect.appendChild(opt);
+    });
+}
+
+// ========== Apply Filters ==========
+function applyFilters() {
+    const city = document.getElementById('filterCity').value;
+    const service = document.getElementById('filterService').value;
+    const status = document.getElementById('filterStatus').value;
+    const ageRange = document.getElementById('filterAge').value;
+
+    filteredData = rawData.filter(r => {
+        if (city && r['עיר'] !== city) return false;
+        if (service && r['סוג_שירות'] !== service) return false;
+        if (status && r['סטטוס'] !== status) return false;
+        if (ageRange) {
+            const age = r['גיל'];
+            if (ageRange === '25-35' && (age < 25 || age > 35)) return false;
+            if (ageRange === '36-45' && (age < 36 || age > 45)) return false;
+            if (ageRange === '46-55' && (age < 46 || age > 55)) return false;
+            if (ageRange === '56-65' && (age < 56 || age > 65)) return false;
+            if (ageRange === '66+' && age < 66) return false;
+        }
+        return true;
+    });
+
+    currentPage = 1;
+    updateKPIs();
+    updateCharts();
+    renderTable();
+}
+
+function resetFilters() {
+    document.getElementById('filterCity').value = '';
+    document.getElementById('filterService').value = '';
+    document.getElementById('filterStatus').value = '';
+    document.getElementById('filterAge').value = '';
+    document.getElementById('tableSearch').value = '';
+    applyFilters();
+    showToast('🔄 הפילטרים אופסו');
+}
+
+// ========== KPIs ==========
+function updateKPIs() {
+    const total = filteredData.length;
+    const active = filteredData.filter(r => r['סטטוס'] === 'פעיל').length;
+    const inactive = total - active;
+    const churnRate = total > 0 ? ((inactive / total) * 100).toFixed(1) : 0;
+    const avgSat = total > 0 ? (filteredData.reduce((s, r) => s + r['שביעות_רצון'], 0) / total).toFixed(1) : 0;
+    const avgPortfolio = total > 0 ? Math.round(filteredData.reduce((s, r) => s + r['סכום_תיק'], 0) / total) : 0;
+    const avgResponse = total > 0 ? (filteredData.reduce((s, r) => s + r['זמן_תגובה_ממוצע_שעות'], 0) / total).toFixed(1) : 0;
+
+    document.getElementById('kpiTotal').textContent = formatNumber(total);
+    document.getElementById('kpiTotalSub').textContent = `מתוך ${formatNumber(rawData.length)} לקוחות`;
+
+    document.getElementById('kpiActive').textContent = formatNumber(active);
+    document.getElementById('kpiActiveSub').textContent = `${((active/total)*100).toFixed(1)}% מהמסוננים`;
+
+    document.getElementById('kpiChurn').textContent = churnRate + '%';
+    document.getElementById('kpiChurnSub').textContent = `${formatNumber(inactive)} לקוחות לא פעילים`;
+
+    document.getElementById('kpiSatisfaction').textContent = avgSat + ' / 10';
+    document.getElementById('kpiSatisfactionSub').textContent = avgSat >= 7 ? 'טוב 👍' : avgSat >= 5 ? 'בינוני ⚠️' : 'נמוך ⚠️';
+
+    document.getElementById('kpiAvgPortfolio').textContent = formatCurrency(avgPortfolio);
+    document.getElementById('kpiAvgPortfolioSub').textContent = 'ממוצע לכל לקוח';
+
+    document.getElementById('kpiAvgResponse').textContent = avgResponse + ' שעות';
+    document.getElementById('kpiAvgResponseSub').textContent = avgResponse <= 24 ? 'מהיר ✓' : avgResponse <= 48 ? 'סביר ⚠️' : 'איטי ⚠️';
+}
+
+// ========== Charts ==========
+const chartColors = [
+    '#1a73e8', '#00c9a7', '#f59e0b', '#ef4444', '#8b5cf6',
+    '#ec4899', '#06b6d4', '#84cc16', '#f97316', '#6366f1',
+    '#14b8a6', '#e11d48', '#a855f7', '#0ea5e9', '#eab308',
+    '#d946ef'
+];
+
+function updateCharts() {
+    updateChurnChart();
+    updateSatisfactionChart();
+    updateCityChart();
+    updateServiceChart();
+    updateJoinChart();
+}
+
+function updateChurnChart() {
+    const churned = filteredData.filter(r => r['_churnDate']);
+    const monthly = {};
+    churned.forEach(r => {
+        const d = r['_churnDate'];
+        const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+        monthly[key] = (monthly[key] || 0) + 1;
+    });
+
+    const sortedKeys = Object.keys(monthly).sort();
+    const labels = sortedKeys.map(k => {
+        const [y, m] = k.split('-');
+        return `${m}/${y}`;
+    });
+
+    if (churnChart) churnChart.destroy();
+    churnChart = new Chart(document.getElementById('churnChart'), {
+        type: 'bar',
+        data: {
+            labels,
+            datasets: [{
+                label: 'לקוחות שנטשו',
+                data: sortedKeys.map(k => monthly[k]),
+                backgroundColor: 'rgba(239, 68, 68, 0.7)',
+                borderColor: '#ef4444',
+                borderWidth: 1,
+                borderRadius: 6,
+                barPercentage: 0.7
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    rtl: true,
+                    textDirection: 'rtl',
+                    callbacks: {
+                        title: ctx => ctx[0].label,
+                        label: ctx => ` ${ctx.parsed.y} לקוחות נטשו`
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { font: { family: 'Heebo', size: 11 }, maxRotation: 45 }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: { font: { family: 'Heebo', size: 11 }, stepSize: 1, precision: 0 },
+                    grid: { color: '#f1f5f9' }
+                }
+            }
+        }
+    });
+}
+
+function updateSatisfactionChart() {
+    const counts = Array(10).fill(0);
+    filteredData.forEach(r => {
+        const s = r['שביעות_רצון'];
+        if (s >= 1 && s <= 10) counts[s-1]++;
+    });
+
+    const bgColors = counts.map((_, i) => {
+        const score = i + 1;
+        if (score <= 3) return 'rgba(239, 68, 68, 0.7)';
+        if (score <= 5) return 'rgba(245, 158, 11, 0.7)';
+        if (score <= 7) return 'rgba(59, 130, 246, 0.7)';
+        return 'rgba(16, 185, 129, 0.7)';
+    });
+
+    if (satisfactionChart) satisfactionChart.destroy();
+    satisfactionChart = new Chart(document.getElementById('satisfactionChart'), {
+        type: 'bar',
+        data: {
+            labels: ['1','2','3','4','5','6','7','8','9','10'],
+            datasets: [{
+                label: 'מספר לקוחות',
+                data: counts,
+                backgroundColor: bgColors,
+                borderRadius: 6,
+                barPercentage: 0.8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    rtl: true,
+                    callbacks: {
+                        title: ctx => `ציון ${ctx[0].label}`,
+                        label: ctx => ` ${ctx.parsed.y} לקוחות`
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    title: { display: true, text: 'ציון שביעות רצון', font: { family: 'Heebo', size: 12, weight: '600' } },
+                    grid: { display: false },
+                    ticks: { font: { family: 'Heebo', size: 12 } }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: { font: { family: 'Heebo', size: 11 }, precision: 0 },
+                    grid: { color: '#f1f5f9' }
+                }
+            }
+        }
+    });
+}
+
+function updateCityChart() {
+    const cityCounts = {};
+    filteredData.forEach(r => {
+        cityCounts[r['עיר']] = (cityCounts[r['עיר']] || 0) + 1;
+    });
+
+    const sorted = Object.entries(cityCounts).sort((a, b) => b[1] - a[1]);
+    const labels = sorted.map(e => e[0]);
+    const values = sorted.map(e => e[1]);
+
+    if (cityChart) cityChart.destroy();
+    cityChart = new Chart(document.getElementById('cityChart'), {
+        type: 'doughnut',
+        data: {
+            labels,
+            datasets: [{
+                data: values,
+                backgroundColor: chartColors.slice(0, labels.length),
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'left',
+                    rtl: true,
+                    labels: { font: { family: 'Heebo', size: 11 }, padding: 8, usePointStyle: true, pointStyleWidth: 10 }
+                },
+                tooltip: {
+                    rtl: true,
+                    callbacks: {
+                        label: ctx => ` ${ctx.label}: ${ctx.parsed} לקוחות (${((ctx.parsed/filteredData.length)*100).toFixed(1)}%)`
+                    }
+                }
+            }
+        }
+    });
+}
+
+function updateServiceChart() {
+    const serviceCounts = {};
+    filteredData.forEach(r => {
+        serviceCounts[r['סוג_שירות']] = (serviceCounts[r['סוג_שירות']] || 0) + 1;
+    });
+
+    const sorted = Object.entries(serviceCounts).sort((a, b) => b[1] - a[1]);
+    const labels = sorted.map(e => e[0]);
+    const values = sorted.map(e => e[1]);
+
+    if (serviceChart) serviceChart.destroy();
+    serviceChart = new Chart(document.getElementById('serviceChart'), {
+        type: 'bar',
+        data: {
+            labels,
+            datasets: [{
+                label: 'מספר לקוחות',
+                data: values,
+                backgroundColor: chartColors.slice(0, labels.length).map(c => c + 'cc'),
+                borderColor: chartColors.slice(0, labels.length),
+                borderWidth: 1,
+                borderRadius: 8,
+                barPercentage: 0.7
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: 'y',
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    rtl: true,
+                    callbacks: {
+                        label: ctx => ` ${ctx.parsed.x} לקוחות`
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    grid: { color: '#f1f5f9' },
+                    ticks: { font: { family: 'Heebo', size: 11 }, precision: 0 }
+                },
+                y: {
+                    grid: { display: false },
+                    ticks: { font: { family: 'Heebo', size: 12 } }
+                }
+            }
+        }
+    });
+}
+
+function updateJoinChart() {
+    const monthly = {};
+    filteredData.forEach(r => {
+        const d = r['_joinDate'];
+        if (!d) return;
+        const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+        monthly[key] = (monthly[key] || 0) + 1;
+    });
+
+    const sortedKeys = Object.keys(monthly).sort();
+    const labels = sortedKeys.map(k => {
+        const [y, m] = k.split('-');
+        return `${m}/${y}`;
+    });
+
+    // Cumulative
+    let cumulative = [];
+    let sum = 0;
+    sortedKeys.forEach(k => { sum += monthly[k]; cumulative.push(sum); });
+
+    if (joinChart) joinChart.destroy();
+    joinChart = new Chart(document.getElementById('joinChart'), {
+        type: 'line',
+        data: {
+            labels,
+            datasets: [
+                {
+                    label: 'הצטרפויות חדשות',
+                    data: sortedKeys.map(k => monthly[k]),
+                    backgroundColor: 'rgba(26, 115, 232, 0.1)',
+                    borderColor: '#1a73e8',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 2,
+                    pointHoverRadius: 5,
+                    yAxisID: 'y'
+                },
+                {
+                    label: 'סה"כ מצטבר',
+                    data: cumulative,
+                    borderColor: '#00c9a7',
+                    borderWidth: 2,
+                    borderDash: [5, 3],
+                    fill: false,
+                    tension: 0.3,
+                    pointRadius: 0,
+                    yAxisID: 'y1'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: {
+                    position: 'top',
+                    rtl: true,
+                    labels: { font: { family: 'Heebo', size: 12 }, usePointStyle: true }
+                },
+                tooltip: { rtl: true, textDirection: 'rtl' }
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { font: { family: 'Heebo', size: 10 }, maxRotation: 45, autoSkip: true, maxTicksLimit: 24 }
+                },
+                y: {
+                    type: 'linear',
+                    position: 'right',
+                    beginAtZero: true,
+                    title: { display: true, text: 'הצטרפויות חודשיות', font: { family: 'Heebo', size: 12 } },
+                    grid: { color: '#f1f5f9' },
+                    ticks: { font: { family: 'Heebo', size: 11 }, precision: 0 }
+                },
+                y1: {
+                    type: 'linear',
+                    position: 'left',
+                    beginAtZero: true,
+                    title: { display: true, text: 'מצטבר', font: { family: 'Heebo', size: 12 } },
+                    grid: { drawOnChartArea: false },
+                    ticks: { font: { family: 'Heebo', size: 11 }, precision: 0 }
+                }
+            }
+        }
+    });
+}
+
+// ========== Data Table ==========
+function renderTable() {
+    const search = document.getElementById('tableSearch').value.trim().toLowerCase();
+    let data = filteredData;
+
+    if (search) {
+        data = data.filter(r =>
+            r['client_id'].toLowerCase().includes(search) ||
+            r['שם'].includes(search) ||
+            r['עיר'].includes(search) ||
+            r['סוג_שירות'].includes(search)
+        );
+    }
+
+    if (sortField) {
+        data = [...data].sort((a, b) => {
+            let va = a[sortField], vb = b[sortField];
+            if (sortField === 'תאריך_הצטרפות') { va = a['_joinDate']; vb = b['_joinDate']; }
+            if (sortField === 'תאריך_נטישה') { va = a['_churnDate'] || new Date(9999,0); vb = b['_churnDate'] || new Date(9999,0); }
+            if (typeof va === 'number' && typeof vb === 'number') return sortDirection === 'asc' ? va - vb : vb - va;
+            if (va instanceof Date && vb instanceof Date) return sortDirection === 'asc' ? va - vb : vb - va;
+            va = String(va); vb = String(vb);
+            return sortDirection === 'asc' ? va.localeCompare(vb, 'he') : vb.localeCompare(va, 'he');
+        });
+    }
+
+    const totalPages = Math.ceil(data.length / pageSize) || 1;
+    if (currentPage > totalPages) currentPage = totalPages;
+    const start = (currentPage - 1) * pageSize;
+    const pageData = data.slice(start, start + pageSize);
+
+    document.getElementById('tableCount').textContent = formatNumber(data.length);
+    document.getElementById('pageInfo').textContent = `עמוד ${currentPage} מתוך ${totalPages}`;
+    document.getElementById('prevBtn').disabled = currentPage <= 1;
+    document.getElementById('nextBtn').disabled = currentPage >= totalPages;
+
+    // Update column headers
+    document.querySelectorAll('table th').forEach(th => {
+        th.classList.remove('sorted-asc', 'sorted-desc');
+    });
+    if (sortField) {
+        const headerMap = {
+            'client_id': 0, 'שם': 1, 'גיל': 2, 'מגדר': 3, 'עיר': 4,
+            'סוג_שירות': 5, 'תאריך_הצטרפות': 6, 'סכום_תיק': 7, 'הכנסה_חודשית': 8,
+            'מספר_פניות_שנה_אחרונה': 9, 'זמן_תגובה_ממוצע_שעות': 10, 'שביעות_רצון': 11,
+            'סטטוס': 12, 'תאריך_נטישה': 13
+        };
+        const idx = headerMap[sortField];
+        if (idx !== undefined) {
+            document.querySelectorAll('table th')[idx].classList.add(sortDirection === 'asc' ? 'sorted-asc' : 'sorted-desc');
+        }
+    }
+
+    const tbody = document.getElementById('tableBody');
+    tbody.innerHTML = pageData.map(r => {
+        const sat = r['שביעות_רצון'];
+        const satColor = sat <= 3 ? '#ef4444' : sat <= 5 ? '#f59e0b' : sat <= 7 ? '#3b82f6' : '#10b981';
+        const statusClass = r['סטטוס'] === 'פעיל' ? 'status-active' : 'status-inactive';
+        const statusText = r['סטטוס'] === 'פעיל' ? '● פעיל' : '● לא פעיל';
+
+        return `<tr>
+            <td><strong>${r['client_id']}</strong></td>
+            <td>${r['שם']}</td>
+            <td>${r['גיל']}</td>
+            <td>${r['מגדר']}</td>
+            <td>${r['עיר']}</td>
+            <td>${r['סוג_שירות']}</td>
+            <td>${r['תאריך_הצטרפות']}</td>
+            <td>${formatCurrency(r['סכום_תיק'])}</td>
+            <td>${formatCurrency(r['הכנסה_חודשית'])}</td>
+            <td>${r['מספר_פניות_שנה_אחרונה']}</td>
+            <td>${r['זמן_תגובה_ממוצע_שעות']}</td>
+            <td>
+                <span class="satisfaction-bar">
+                    <span class="bar"><span class="bar-fill" style="width:${sat*10}%;background:${satColor}"></span></span>
+                    ${sat}
+                </span>
+            </td>
+            <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+            <td>${r['תאריך_נטישה'] || '-'}</td>
+        </tr>`;
+    }).join('');
+}
+
+function sortTable(field) {
+    if (sortField === field) {
+        sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+    } else {
+        sortField = field;
+        sortDirection = 'asc';
+    }
+    renderTable();
+}
+
+function changePage(delta) {
+    currentPage += delta;
+    renderTable();
+    document.querySelector('.table-wrap').scrollTop = 0;
+}
+
+// ========== Export Fixed Excel ==========
+function exportFixedExcel() {
+    showToast('⏳ מייצר קובץ Excel מתוקן...');
+
+    setTimeout(() => {
+        // Sort all data by join date
+        const sorted = [...rawData].sort((a, b) => {
+            const da = a['_joinDate'];
+            const db = b['_joinDate'];
+            if (!da && !db) return 0;
+            if (!da) return 1;
+            if (!db) return -1;
+            return da - db;
+        });
+
+        // Reassign client IDs
+        const exportData = sorted.map((row, idx) => {
+            const newId = 'C' + (1000 + idx);
+            return {
+                'client_id': newId,
+                'שם': row['שם'],
+                'גיל': row['גיל'],
+                'מגדר': row['מגדר'],
+                'עיר': row['עיר'],
+                'סוג_שירות': row['סוג_שירות'],
+                'תאריך_הצטרפות': row['תאריך_הצטרפות'],
+                'סכום_תיק': row['סכום_תיק'],
+                'הכנסה_חודשית': row['הכנסה_חודשית'],
+                'מספר_פניות_שנה_אחרונה': row['מספר_פניות_שנה_אחרונה'],
+                'זמן_תגובה_ממוצע_שעות': row['זמן_תגובה_ממוצע_שעות'],
+                'שביעות_רצון': row['שביעות_רצון'],
+                'סטטוס': row['סטטוס'],
+                'תאריך_נטישה': row['תאריך_נטישה'] || ''
+            };
+        });
+
+        // Create workbook
+        const ws = XLSX.utils.json_to_sheet(exportData);
+
+        // Set RTL
+        if (!ws['!views']) ws['!views'] = [{}];
+        ws['!views'][0].RTL = true;
+
+        // Set column widths
+        ws['!cols'] = [
+            { wch: 10 }, { wch: 22 }, { wch: 6 }, { wch: 8 }, { wch: 14 },
+            { wch: 18 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 12 },
+            { wch: 14 }, { wch: 12 }, { wch: 10 }, { wch: 14 }
+        ];
+
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'לקוחות_מתוקן');
+        XLSX.writeFile(wb, 'clients_data_fixed_ids.xlsx');
+
+        showToast('✅ קובץ Excel מתוקן הורד בהצלחה! מספרי הלקוח מסודרים לפי תאריך הצטרפות.');
+    }, 300);
+}
+
+// ========== Toast ==========
+function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 4000);
+}
+
+// ========== Init ==========
+document.addEventListener('DOMContentLoaded', loadData);
+</script>
+</body>
+</html>
